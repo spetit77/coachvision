@@ -1,8 +1,8 @@
 // Rapport d'analyse détaillé (HTML imprimable / PDF)
-import { EXERCISES } from './exercises.js';
-import { lineChart, barChart, progressChart, gauge } from './charts.js';
-import { loadRecommendation, verdict } from './analysis.js';
-import { esc, num, fDeg, fSec, fVel, fPct, fCm, fDate, fShortDate, levelOf, STATUS, scoreColor } from './format.js';
+import { EXERCISES } from './exercises.js?v=4';
+import { lineChart, barChart, progressChart, gauge } from './charts.js?v=4';
+import { loadRecommendation, verdict } from './analysis.js?v=4';
+import { esc, num, fDeg, fSec, fVel, fPct, fCm, fDate, fShortDate, levelOf, STATUS, scoreColor } from './format.js?v=4';
 
 const dot = (s, title = '') => `<span class="dot" style="background:${STATUS[s]?.color || '#94a3b8'}" title="${esc(title || STATUS[s]?.label || '')}"></span>`;
 const badge = (s) => `<span class="badge" style="--c:${STATUS[s].color}">${STATUS[s].label}</span>`;

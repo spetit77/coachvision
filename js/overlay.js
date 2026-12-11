@@ -1,5 +1,5 @@
 // Dessin de la surcouche de coaching : squelette, angles, ligne d'aplomb, trajectoire, HUD
-import { SIDE_IDX } from './geometry.js';
+import { SIDE_IDX } from './geometry.js?v=4';
 
 export const ACCENT = '#FFC107'; // jaune Steven Coaching
 const CONNECTIONS = [

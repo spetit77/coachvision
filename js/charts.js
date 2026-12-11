@@ -1,5 +1,5 @@
 // Graphiques SVG légers (imprimables, sans dépendance)
-import { num, esc } from './format.js';
+import { num, esc } from './format.js?v=4';
 
 const AXIS = '#9AA6B8', GRID = '#EEF0F4', TEXT = '#5C6675';
 

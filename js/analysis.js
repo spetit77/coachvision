@@ -1,7 +1,7 @@
 // Moteur d'analyse : nettoyage des points, détection des répétitions, métriques et scores
-import { EXERCISES } from './exercises.js';
-import { SIDE_IDX, interpGaps, smooth, median, percentile, mean, std, dist, clamp } from './geometry.js';
-import { num, levelOf, fSec } from './format.js';
+import { EXERCISES } from './exercises.js?v=4';
+import { SIDE_IDX, interpGaps, smooth, median, percentile, mean, std, dist, clamp } from './geometry.js?v=4';
+import { num, levelOf, fSec } from './format.js?v=4';
 
 const STATUS_POINTS = { ok: 1, warn: 0.55, bad: 0.1 };
 

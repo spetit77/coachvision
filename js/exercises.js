@@ -1,7 +1,7 @@
 // Bibliothèque d'exercices : métriques, critères techniques et contenu de coaching
-import { angle3, inclUp, inclDown, signedIncl, RAD } from './geometry.js';
-import { fDeg, fSec, fCm } from './format.js';
-import { EXTRA, ISO } from './exercises-extra.js';
+import { angle3, inclUp, inclDown, signedIncl, RAD } from './geometry.js?v=4';
+import { fDeg, fSec, fCm } from './format.js?v=4';
+import { EXTRA, ISO } from './exercises-extra.js?v=4';
 
 // --- Évaluateurs de seuils -------------------------------------------------
 const le = (v, ok, warn) => (!isFinite(v) ? 'na' : v <= ok ? 'ok' : v <= warn ? 'warn' : 'bad');

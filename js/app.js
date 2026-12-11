@@ -1,13 +1,13 @@
 // CoachVision — application d'analyse du mouvement pour coachs sportifs
-import { Clients, Sessions, uid } from './storage.js';
-import { EXERCISES, EXERCISE_LIST, MUSCLE_GROUPS, EQUIPMENTS, LEVELS } from './exercises.js';
-import { QUALITY, loadLandmarker, loadVideoElement, ensureDuration, processVideo, detectLive, seek } from './pose.js';
-import { prepareTrack, analyze } from './analysis.js';
-import { drawOverlay, drawSkeleton, drawHud } from './overlay.js';
-import { renderReport } from './report.js';
-import { gauge, progressChart } from './charts.js';
-import { makeDemo } from './demo.js';
-import { esc, num, fDeg, fSec, fCm, fDate, fDateTime, fShortDate, levelOf, STATUS, scoreColor } from './format.js';
+import { Clients, Sessions, uid } from './storage.js?v=4';
+import { EXERCISES, EXERCISE_LIST, MUSCLE_GROUPS, EQUIPMENTS, LEVELS } from './exercises.js?v=4';
+import { QUALITY, loadLandmarker, loadVideoElement, ensureDuration, readyVideo, processVideo, detectLive, seek } from './pose.js?v=4';
+import { prepareTrack, analyze } from './analysis.js?v=4';
+import { drawOverlay, drawSkeleton, drawHud } from './overlay.js?v=4';
+import { renderReport } from './report.js?v=4';
+import { gauge, progressChart } from './charts.js?v=4';
+import { makeDemo } from './demo.js?v=4';
+import { esc, num, fDeg, fSec, fCm, fDate, fDateTime, fShortDate, levelOf, STATUS, scoreColor } from './format.js?v=4';
 
 const app = document.getElementById('app');
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -314,7 +314,7 @@ async function viewNew(preClientId, preExId) {
       </div>
       <div class="tab-pane" data-pane="file">
         <label class="drop" id="drop">
-          <input type="file" id="fFile" accept="video/*" hidden>
+          <input type="file" id="fFile" accept="video/*,.mov,.mp4,.m4v,.webm" hidden>
           <b>Déposez la vidéo ici</b>
           <span>ou cliquez pour choisir un fichier (MP4, MOV, WebM). ${MAX_SECONDS} s maximum analysées.</span>
         </label>
@@ -423,11 +423,19 @@ async function viewNew(preClientId, preExId) {
     if (form.url && form.url !== url && state.current?.url !== form.url) URL.revokeObjectURL(form.url);
     form.url = url; form.fileName = name;
     const pv = $('#pv');
+    $('#go').disabled = true;
     $('#preview').classList.remove('hidden');
+    $('#pvInfo').textContent = `Chargement de « ${name} »…`;
     pv.src = url;
-    await new Promise((res, rej) => { pv.onloadedmetadata = res; pv.onerror = () => rej(new Error('Format vidéo non lisible par ce navigateur.')); })
-      .catch((e) => { toast(e.message, 'bad'); throw e; });
+    try {
+      await readyVideo(pv, 1); // Safari iOS : chargement explicite nécessaire
+    } catch (e) {
+      $('#pvInfo').textContent = e.message;
+      toast(e.message, 'bad');
+      return;
+    }
     const d = await ensureDuration(pv);
+    if (!(d > 0)) { toast('Durée de la vidéo illisible : essayez de l’exporter en MP4.', 'bad'); return; }
     form.duration = d; form.start = 0; form.end = Math.min(d, MAX_SECONDS);
     $('#fStart').value = 0; $('#fEnd').value = form.end.toFixed(1);
     $('#fStart').max = $('#fEnd').max = d.toFixed(1);
@@ -435,7 +443,11 @@ async function viewNew(preClientId, preExId) {
     $('#go').disabled = false;
   };
   const fileInput = $('#fFile');
-  fileInput.onchange = () => { const f = fileInput.files[0]; if (f) setVideo(URL.createObjectURL(f), f.name); };
+  fileInput.onchange = () => {
+    const f = fileInput.files[0];
+    fileInput.value = ''; // permet de resélectionner la même vidéo (iOS)
+    if (f) setVideo(URL.createObjectURL(f), f.name || 'video-iphone.mov');
+  };
   const drop = $('#drop');
   ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
@@ -806,7 +818,8 @@ function viewPlayer() {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
   video.src = cur.url;
-  video.addEventListener('loadedmetadata', () => { video.currentTime = t0; }, { once: true });
+  // Safari iOS : chargement explicite, puis positionnement au début de la portion analysée
+  readyVideo(video, 2).then(() => { video.currentTime = t0; }).catch((e) => toast(e.message, 'bad'));
   const opts = { angles: true, trail: true, plumb: true };
 
   const idxAt = (time) => {

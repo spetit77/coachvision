@@ -1,6 +1,6 @@
 // Boîte à outils pour décrire les exercices : métriques image par image et critères réutilisables
-import { angle3, inclUp, inclDown, signedIncl, RAD } from './geometry.js';
-import { fDeg, fSec, fCm, num } from './format.js';
+import { angle3, inclUp, inclDown, signedIncl, RAD } from './geometry.js?v=4';
+import { fDeg, fSec, fCm, num } from './format.js?v=4';
 
 // --- Évaluateurs de seuils -------------------------------------------------
 export const le = (v, ok, warn) => (!isFinite(v) ? 'na' : v <= ok ? 'ok' : v <= warn ? 'warn' : 'bad');

@@ -1,7 +1,7 @@
 // Catalogue étendu d'exercices, classés par muscle, équipement et niveau.
 // Chaque exercice part d'un gabarit de mouvement (T) et ajoute ses critères (C) et son conseil de cadrage.
-import { C, pick, ge, le, between } from './exercise-kit.js';
-import { fDeg, fCm } from './format.js';
+import { C, pick, ge, le, between } from './exercise-kit.js?v=4';
+import { fDeg, fCm } from './format.js?v=4';
 
 const SIDE = { view: 'side', viewLabel: 'De profil' };
 const FRONT = { view: 'front', viewLabel: 'De face' };
