@@ -320,9 +320,18 @@ async function viewNew(preClientId, preExId) {
         </label>
       </div>
       <div class="tab-pane hidden" data-pane="cam">
+        <div class="cam-choice" id="camChoice" role="group" aria-label="Choix de la caméra">
+          <button type="button" class="cam-opt" data-facing="environment"><b>Caméra arrière</b><span>Pour filmer votre client</span></button>
+          <button type="button" class="cam-opt" data-facing="user"><b>Caméra avant</b><span>Mode selfie, pour se filmer soi-même</span></button>
+        </div>
+        <label class="field cam-device hidden" id="camDeviceWrap"><span>Caméra utilisée</span><select id="camDevice"></select></label>
         <div class="cam-stage hidden" id="camStage">
           <video id="camVideo" playsinline muted></video>
           <canvas id="camCanvas"></canvas>
+          <button type="button" class="cam-flip" id="camFlip" title="Basculer caméra avant / arrière" aria-label="Basculer caméra avant / arrière">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9.5 13.5a2.5 2.5 0 0 1 4.6-1.4M14.5 13.5a2.5 2.5 0 0 1-4.6 1.4"/><path d="M14.4 10.6l-.3 1.5 1.5.3M9.6 16.4l.3-1.5-1.5-.3"/></svg>
+          </button>
+          <div class="cam-label" id="camLabel"></div>
           <div class="cam-count hidden" id="camCount"></div>
           <div class="cam-rec hidden" id="camRec">● REC <span id="camTime">0:00</span></div>
         </div>
@@ -331,7 +340,7 @@ async function viewNew(preClientId, preExId) {
           <button type="button" class="btn btn-primary hidden" id="camRecord">Enregistrer (décompte de 5 s)</button>
           <button type="button" class="btn btn-danger hidden" id="camStop">Arrêter l'enregistrement</button>
         </div>
-        <small class="muted">L'aperçu affiche le squelette en direct pour vérifier le cadrage. Enregistrement limité à 60 s.</small>
+        <small class="muted">L'aperçu affiche le squelette en direct pour vérifier le cadrage (en mode selfie, l'aperçu est inversé comme un miroir, mais la vidéo enregistrée ne l'est pas). Enregistrement limité à 60 s.</small>
       </div>
       <div id="preview" class="preview hidden">
         <video id="pv" controls playsinline muted></video>
@@ -441,24 +450,46 @@ async function viewNew(preClientId, preExId) {
   $('#setStart').onclick = () => { form.start = $('#pv').currentTime; $('#fStart').value = form.start.toFixed(1); };
   $('#setEnd').onclick = () => { form.end = $('#pv').currentTime; $('#fEnd').value = form.end.toFixed(1); };
 
-  // Webcam
-  let stream = null, liveRaf = 0, recorder = null, recTimer = 0, countdown = 0;
+  // Webcam (caméra arrière par défaut : le coach filme son client)
+  let stream = null, liveRaf = 0, recorder = null, recTimer = 0, countdown = 0, looping = false;
+  let facing = localStorage.getItem('cv.facing') === 'user' ? 'user' : 'environment';
+  let deviceId = null; // caméra précise choisie dans la liste (ordinateur avec plusieurs caméras)
+  const showFacing = () => $$('#camChoice .cam-opt').forEach((b) => b.classList.toggle('sel', b.dataset.facing === facing));
+  showFacing();
+  const lockCamChoice = (locked) => {
+    $$('#camChoice .cam-opt').forEach((b) => (b.disabled = locked));
+    $('#camFlip').disabled = locked; $('#camDevice').disabled = locked;
+  };
+  const stopTracks = () => { stream?.getTracks().forEach((t) => t.stop()); stream = null; };
   const stopCam = () => {
-    cancelAnimationFrame(liveRaf); clearInterval(recTimer); clearInterval(countdown);
+    cancelAnimationFrame(liveRaf); looping = false; clearInterval(recTimer); clearInterval(countdown);
     if (recorder && recorder.state !== 'inactive') recorder.stop();
-    stream?.getTracks().forEach((t) => t.stop()); stream = null;
+    stopTracks();
     $('#camStage')?.classList.add('hidden');
+    $('#camCount')?.classList.add('hidden');
     ['camRecord', 'camStop'].forEach((id) => $(`#${id}`)?.classList.add('hidden'));
     $('#camStart')?.classList.remove('hidden');
+    if ($('#camChoice')) lockCamChoice(false);
   };
   onLeave(stopCam);
-  $('#camStart').onclick = async () => {
+  const fillDevices = async (currentId) => {
+    try {
+      const cams = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+      $('#camDeviceWrap').classList.toggle('hidden', cams.length < 2);
+      $('#camFlip').classList.toggle('hidden', cams.length < 2);
+      $('#camDevice').innerHTML = cams.map((d, k) => `<option value="${esc(d.deviceId)}" ${d.deviceId === currentId ? 'selected' : ''}>${esc(d.label || `Caméra ${k + 1}`)}</option>`).join('');
+    } catch (e) { /* liste indisponible : on garde le choix avant / arrière */ }
+  };
+  const openCam = async () => {
     if (!navigator.mediaDevices?.getUserMedia) {
       toast("La caméra n'est accessible que sur une page sécurisée : ouvrez l'application via http://localhost:8765 (ou en HTTPS) dans Chrome, Edge ou Firefox.", 'bad');
       return;
     }
+    stopTracks(); // indispensable sur mobile avant d'ouvrir l'autre caméra
+    const video = { width: { ideal: 1280 }, height: { ideal: 720 } };
+    if (deviceId) video.deviceId = { exact: deviceId }; else video.facingMode = { ideal: facing };
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      stream = await navigator.mediaDevices.getUserMedia({ video, audio: false });
     } catch (e) {
       const msg = {
         NotAllowedError: "Accès à la caméra refusé. Autorisez-le via l'icône de caméra dans la barre d'adresse, puis réessayez. Certains navigateurs intégrés bloquent la caméra : ouvrez alors l'application dans Chrome ou Edge.",
@@ -467,6 +498,7 @@ async function viewNew(preClientId, preExId) {
         OverconstrainedError: 'La caméra ne prend pas en charge la résolution demandée.',
       }[e.name] || `Impossible d'accéder à la caméra (${e.name || e.message}).`;
       toast(msg, 'bad');
+      if (deviceId) { deviceId = null; } // caméra débranchée : on revient au choix avant / arrière
       return;
     }
     const v = $('#camVideo'), cv = $('#camCanvas');
@@ -474,14 +506,28 @@ async function viewNew(preClientId, preExId) {
     $('#camStage').classList.remove('hidden');
     $('#camStart').classList.add('hidden'); $('#camRecord').classList.remove('hidden');
     cv.width = v.videoWidth; cv.height = v.videoHeight;
-    const ctx = cv.getContext('2d');
+
+    // Caméra réellement obtenue (certains appareils n'ont qu'une caméra)
+    const set = stream.getVideoTracks()[0]?.getSettings?.() || {};
+    const actual = set.facingMode || (deviceId ? '' : facing);
+    const isFront = actual === 'user' || (!set.facingMode && facing === 'user');
+    $('#camStage').classList.toggle('mirror', isFront);
+    $$('#camChoice .cam-opt').forEach((b) => b.classList.toggle('sel', b.dataset.facing === (isFront ? 'user' : set.facingMode === 'environment' || !deviceId ? 'environment' : '')));
+    $('#camLabel').textContent = isFront ? 'Caméra avant · aperçu miroir' : actual === 'environment' ? 'Caméra arrière' : 'Caméra';
+    if (!deviceId && facing === 'environment' && set.facingMode === 'user') toast('Caméra arrière indisponible sur cet appareil : la caméra avant est utilisée.', 'bad');
+    await fillDevices(set.deviceId);
+
+    if (looping) return;
+    looping = true;
     toast('Chargement du modèle de détection…');
+    const ctx = cv.getContext('2d');
     let busy = false;
     const loop = async () => {
       liveRaf = requestAnimationFrame(loop);
-      if (busy || v.readyState < 2) return;
+      if (busy || v.readyState < 2 || !stream) return;
       busy = true;
       try {
+        if (cv.width !== v.videoWidth || cv.height !== v.videoHeight) { cv.width = v.videoWidth; cv.height = v.videoHeight; }
         const lm = await detectLive(v, 'lite');
         ctx.clearRect(0, 0, cv.width, cv.height);
         if (lm) drawSkeleton(ctx, (j) => (lm[j].visibility > 0.3 ? [lm[j].x * cv.width, lm[j].y * cv.height] : null), { lw: Math.max(3, cv.width / 260) });
@@ -490,11 +536,33 @@ async function viewNew(preClientId, preExId) {
     };
     loop();
   };
+  $('#camStart').onclick = openCam;
+  const chooseFacing = (f) => {
+    facing = f; deviceId = null;
+    localStorage.setItem('cv.facing', f);
+    showFacing();
+    if (stream) openCam();
+  };
+  $$('#camChoice .cam-opt').forEach((b) => (b.onclick = () => chooseFacing(b.dataset.facing)));
+  $('#camFlip').onclick = () => {
+    // Ordinateur à plusieurs caméras (pas d'orientation avant/arrière connue) : caméra suivante de la liste
+    const s = stream?.getVideoTracks()[0]?.getSettings?.() || {};
+    const opts = [...$('#camDevice').options];
+    if (stream && !s.facingMode && opts.length > 1) {
+      const k = opts.findIndex((o) => o.value === s.deviceId);
+      deviceId = opts[(k + 1) % opts.length].value;
+      openCam();
+      return;
+    }
+    const current = s.facingMode || facing; // caméra réellement active
+    chooseFacing(current === 'user' ? 'environment' : 'user');
+  };
+  $('#camDevice').onchange = (e) => { deviceId = e.target.value; if (stream) openCam(); };
   $('#camRecord').onclick = () => {
     let n = 5;
     const cd = $('#camCount');
     cd.classList.remove('hidden'); cd.textContent = n;
-    $('#camRecord').classList.add('hidden');
+    $('#camRecord').classList.add('hidden'); lockCamChoice(true); // pas de changement de caméra pendant la prise
     countdown = setInterval(() => {
       n--;
       if (n > 0) { cd.textContent = n; return; }
@@ -505,7 +573,7 @@ async function viewNew(preClientId, preExId) {
       recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
       recorder.onstop = () => {
         clearInterval(recTimer);
-        $('#camRec').classList.add('hidden');
+        $('#camRec').classList.add('hidden'); lockCamChoice(false);
         if (!chunks.length) return;
         const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
         const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
