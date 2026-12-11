@@ -86,7 +86,7 @@ async function viewHome() {
   <section class="page hero">
     <div class="hero-text">
       <p class="eyebrow">Analyse vidéo pour coachs sportifs</p>
-      <h1>Chaque répétition de vos clients, mesurée et expliquée</h1>
+      <h1>Chaque répétition de vos clients, <span class="chrome">mesurée et expliquée.</span></h1>
       <p class="lead">Importez une vidéo ou filmez en direct. MediaPipe suit 33 points du corps à chaque image : CoachVision compte les répétitions, mesure angles, tempo et vitesse, note la technique et génère un rapport détaillé en français.</p>
       <div class="cta">
         <a class="btn btn-primary btn-lg" href="#/nouvelle">Nouvelle analyse</a>
@@ -229,7 +229,7 @@ async function viewClient(id) {
         const first = sorted[0].result.summary;
         const delta = isFinite(last.score) && isFinite(first.score) ? last.score - first.score : null;
         return `<div class="card light-chart">
-          <div class="pg-head"><b>${esc(EXERCISES[exId]?.name || exId)}</b><span>${sorted.length} séance${sorted.length > 1 ? 's' : ''}${delta !== null && sorted.length > 1 ? ` · <b style="color:${delta >= 0 ? '#16a34a' : '#dc2626'}">${delta >= 0 ? '+' : ''}${delta} pts</b>` : ''}</span></div>
+          <div class="pg-head"><b>${esc(EXERCISES[exId]?.name || exId)}</b><span>${sorted.length} séance${sorted.length > 1 ? 's' : ''}${delta !== null && sorted.length > 1 ? ` · <b style="color:${delta >= 0 ? '#27C26E' : '#FF4D4D'}">${delta >= 0 ? '+' : ''}${delta} pts</b>` : ''}</span></div>
           ${sorted.length > 1
             ? progressChart({ points: sorted.slice(-12).map((s) => ({ value: s.result.summary.score || 0, label: fShortDate(s.date) })), height: 170 })
             : `<p class="muted">Score actuel : <b>${last.score ?? '—'}</b>/100. Une deuxième analyse affichera la courbe de progression.</p>`}
@@ -273,7 +273,7 @@ async function viewNew(preClientId, preExId) {
   app.innerHTML = `
   <div class="page narrow">
     <p class="eyebrow">Nouvelle analyse</p>
-    <h1>Analyser une série</h1>
+    <h1>Analyser <span class="chrome">une série.</span></h1>
 
     <div class="step card">
       <h2><span>1</span> Client</h2>
@@ -637,7 +637,7 @@ async function makeThumbs(video, internal, result) {
     const w = (h * tw) / th;
     const sx = (x0 + x1) / 2 - w / 2, sy = (y0 + y1) / 2 - h / 2;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#151a21'; ctx.fillRect(0, 0, tw, th);
+    ctx.fillStyle = '#111826'; ctx.fillRect(0, 0, tw, th);
     if (video) { await seek(video, track.t[i]); ctx.drawImage(video, sx, sy, w, h, 0, 0, tw, th); }
     ctx.setTransform(tw / w, 0, 0, th / h, (-sx * tw) / w, (-sy * th) / h);
     drawOverlay(ctx, internal, i, { k: 1, trail: false, baseSize: h * 0.75 });
@@ -720,7 +720,7 @@ function viewPlayer() {
       </div>
       <aside class="hud-panel">
         <div class="hud-score">
-          <div style="color:#e8edf2">${gauge(s.score, lv.color, 96)}</div>
+          <div style="color:#fff">${gauge(s.score, lv.color, 96)}</div>
           <div><span class="level" style="--c:${lv.color}">${lv.label}</span><b>${s.repCount} répétition${s.repCount > 1 ? 's' : ''}</b><span class="muted">Tempo moy. ${s.repCount ? `${num(s.tempo.ecc, 1)}-${num(s.tempo.pauseBottom, 1)}-${num(s.tempo.con, 1)} s` : '—'}</span></div>
         </div>
         <div class="hud-rep"><div><small>Répétition</small><b id="repNow">0 / ${s.repCount}</b></div><div><small>Score rép.</small><b id="repScore">—</b></div><div><small>Phase</small><b id="repPhase">Repos</b></div></div>

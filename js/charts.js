@@ -1,7 +1,7 @@
 // Graphiques SVG légers (imprimables, sans dépendance)
 import { num, esc } from './format.js';
 
-const AXIS = '#94a3b8', GRID = '#e2e8f0', TEXT = '#475569';
+const AXIS = '#9AA6B8', GRID = '#EEF0F4', TEXT = '#5C6675';
 
 function niceTicks(min, max, count = 5) {
   const span = max - min || 1;
@@ -69,8 +69,8 @@ export function barChart({ labels, values, colors, unit = '', width = 760, heigh
     svg += `<text x="${m.l - 6}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="${TEXT}">${num(v, decimals)}</text>`;
   }
   if (ref && isFinite(ref.value)) {
-    svg += `<line x1="${m.l}" x2="${width - m.r}" y1="${Y(ref.value).toFixed(1)}" y2="${Y(ref.value).toFixed(1)}" stroke="${ref.color || '#0f172a'}" stroke-dasharray="4 4" />`;
-    svg += `<text x="${width - m.r}" y="${(Y(ref.value) - 4).toFixed(1)}" text-anchor="end" font-size="10" fill="${ref.color || '#0f172a'}">${esc(ref.label)}</text>`;
+    svg += `<line x1="${m.l}" x2="${width - m.r}" y1="${Y(ref.value).toFixed(1)}" y2="${Y(ref.value).toFixed(1)}" stroke="${ref.color || '#0A0F1A'}" stroke-dasharray="4 4" />`;
+    svg += `<text x="${width - m.r}" y="${(Y(ref.value) - 4).toFixed(1)}" text-anchor="end" font-size="10" fill="${ref.color || '#0A0F1A'}">${esc(ref.label)}</text>`;
   }
   labels.forEach((lab, i) => {
     const cx = m.l + (iw / labels.length) * (i + 0.5);
@@ -78,7 +78,7 @@ export function barChart({ labels, values, colors, unit = '', width = 760, heigh
     if (isFinite(v)) {
       const c = Array.isArray(colors) ? colors[i] : typeof colors === 'function' ? colors(v, i) : colors;
       svg += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(m.t + ih - Y(v)).toFixed(1)}" rx="3" fill="${c}" />`;
-      svg += `<text x="${cx.toFixed(1)}" y="${(Y(v) - 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${num(v, decimals)}${unit}</text>`;
+      svg += `<text x="${cx.toFixed(1)}" y="${(Y(v) - 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0A0F1A">${num(v, decimals)}${unit}</text>`;
     }
     svg += `<text x="${cx.toFixed(1)}" y="${height - 9}" text-anchor="middle" font-size="10" fill="${TEXT}">${esc(lab)}</text>`;
   });
@@ -87,7 +87,7 @@ export function barChart({ labels, values, colors, unit = '', width = 760, heigh
 }
 
 /** Évolution d'un score dans le temps (historique client). */
-export function progressChart({ points, width = 760, height = 200, color = '#ff5a36' }) {
+export function progressChart({ points, width = 760, height = 200, color = '#E5A300' }) {
   if (points.length < 2) return '';
   const m = { l: 40, r: 16, t: 16, b: 30 };
   const iw = width - m.l - m.r, ih = height - m.t - m.b;
@@ -101,7 +101,7 @@ export function progressChart({ points, width = 760, height = 200, color = '#ff5
   svg += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.5" />`;
   points.forEach((p, i) => {
     svg += `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.value).toFixed(1)}" r="${p.current ? 6 : 4}" fill="${p.current ? color : '#fff'}" stroke="${color}" stroke-width="2" />`;
-    svg += `<text x="${X(i).toFixed(1)}" y="${(Y(p.value) - 10).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${Math.round(p.value)}</text>`;
+    svg += `<text x="${X(i).toFixed(1)}" y="${(Y(p.value) - 10).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0A0F1A">${Math.round(p.value)}</text>`;
     svg += `<text x="${X(i).toFixed(1)}" y="${height - 10}" text-anchor="middle" font-size="10" fill="${TEXT}">${esc(p.label)}</text>`;
   });
   return svg + '</svg>';
@@ -115,7 +115,7 @@ export function gauge(score, color, size = 132) {
     <circle cx="66" cy="66" r="${r}" fill="none" stroke="currentColor" stroke-opacity="0.12" stroke-width="12"/>
     <circle cx="66" cy="66" r="${r}" fill="none" stroke="${color}" stroke-width="12" stroke-linecap="round"
       stroke-dasharray="${((v / 100) * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 66 66)"/>
-    <text x="66" y="72" text-anchor="middle" font-size="36" font-weight="800" fill="currentColor" font-family="Barlow Condensed, Inter, sans-serif">${isFinite(score) ? Math.round(score) : '—'}</text>
+    <text x="66" y="72" text-anchor="middle" font-size="36" font-weight="900" fill="currentColor" font-family="Saira, Manrope, sans-serif">${isFinite(score) ? Math.round(score) : '—'}</text>
     <text x="66" y="92" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity="0.6">/ 100</text>
   </svg>`;
 }

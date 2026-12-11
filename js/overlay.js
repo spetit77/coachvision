@@ -1,7 +1,7 @@
 // Dessin de la surcouche de coaching : squelette, angles, ligne d'aplomb, trajectoire, HUD
 import { SIDE_IDX } from './geometry.js';
 
-export const ACCENT = '#ff5a36';
+export const ACCENT = '#FFC107'; // jaune Steven Coaching
 const CONNECTIONS = [
   [11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24],
   [23, 25], [25, 27], [27, 29], [29, 31], [27, 31], [24, 26], [26, 28], [28, 30], [30, 32], [28, 32],
@@ -39,9 +39,9 @@ export function drawSkeleton(ctx, pt, { lw = 4, side = 'both', color = ACCENT, d
   ctx.restore();
 }
 
-export function pill(ctx, x, y, text, { size = 16, bg = 'rgba(13,16,20,0.82)', fg = '#fff', align = 'center' } = {}) {
+export function pill(ctx, x, y, text, { size = 16, bg = 'rgba(10,15,26,0.85)', fg = '#fff', align = 'center' } = {}) {
   ctx.save();
-  ctx.font = `700 ${size}px Inter, system-ui, sans-serif`;
+  ctx.font = `700 ${size}px Manrope, system-ui, sans-serif`;
   const w = ctx.measureText(text).width + size * 0.9, h = size * 1.55;
   const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
   ctx.fillStyle = bg;
@@ -67,7 +67,7 @@ function drawAngle(ctx, A, B, C, value, { r = 30, size = 16, color = ACCENT }) {
   ctx.save();
   ctx.beginPath(); ctx.moveTo(B[0], B[1]);
   ctx.arc(B[0], B[1], r, a1, a1 + d, d < 0); ctx.closePath();
-  ctx.fillStyle = 'rgba(255,90,54,0.28)'; ctx.fill();
+  ctx.fillStyle = 'rgba(255,193,7,0.26)'; ctx.fill();
   ctx.lineWidth = Math.max(1.5, r / 14); ctx.strokeStyle = color;
   ctx.beginPath(); ctx.arc(B[0], B[1], r, a1, a1 + d, d < 0); ctx.stroke();
   const bis = a1 + d / 2 + Math.PI;
@@ -111,7 +111,7 @@ export function drawOverlay(ctx, cur, i, { k = 1, angles = true, trail = true, p
       ctx.strokeStyle = 'rgba(255,255,255,0.55)';
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
       ctx.restore();
-      pill(ctx, x, H - font * 1.6, "ligne d'aplomb", { size: font * 0.75, bg: 'rgba(13,16,20,0.7)' });
+      pill(ctx, x, H - font * 1.6, "ligne d'aplomb", { size: font * 0.75, bg: 'rgba(10,15,26,0.72)' });
     }
   }
 
@@ -124,7 +124,7 @@ export function drawOverlay(ctx, cur, i, { k = 1, angles = true, trail = true, p
       const P = named(ex.velocityPoint, side, q);
       if (prev && isFinite(P[0])) {
         const a = 1 - (i - q) / n;
-        ctx.strokeStyle = `rgba(255,181,71,${(0.15 + 0.85 * a).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(230,236,245,${(0.15 + 0.85 * a).toFixed(3)})`;
         ctx.lineWidth = lw * (0.4 + 0.8 * a);
         ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(P[0], P[1]); ctx.stroke();
       }
@@ -164,41 +164,41 @@ export function drawHud(ctx, W, H, info) {
   const lines = info.metrics || [];
   const h = (128 + lines.length * 30 + (info.checks?.length ? 16 + info.checks.length * 26 : 0)) * s;
   ctx.save();
-  ctx.fillStyle = 'rgba(13,16,20,0.82)';
+  ctx.fillStyle = 'rgba(10,15,26,0.86)';
   roundRect(ctx, pad, pad, w, h, 14 * s); ctx.fill();
   ctx.fillStyle = ACCENT; ctx.fillRect(pad, pad + 14 * s, 4 * s, 26 * s);
   ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic';
-  ctx.font = `800 ${24 * s}px "Barlow Condensed", Inter, sans-serif`;
+  ctx.font = `800 ${24 * s}px Saira, Manrope, sans-serif`;
   ctx.fillText(info.title.toUpperCase(), pad + 16 * s, pad + 36 * s);
-  ctx.font = `600 ${13 * s}px Inter, sans-serif`; ctx.fillStyle = '#8b97a5';
+  ctx.font = `600 ${13 * s}px Manrope, sans-serif`; ctx.fillStyle = '#9AA6B8';
   ctx.fillText(info.subtitle || '', pad + 16 * s, pad + 56 * s);
-  ctx.font = `800 ${40 * s}px "Barlow Condensed", Inter, sans-serif`; ctx.fillStyle = '#fff';
+  ctx.font = `800 ${40 * s}px Saira, Manrope, sans-serif`; ctx.fillStyle = '#fff';
   ctx.fillText(`${info.rep}/${info.total}`, pad + 16 * s, pad + 102 * s);
-  ctx.font = `600 ${13 * s}px Inter, sans-serif`; ctx.fillStyle = '#8b97a5';
+  ctx.font = `600 ${13 * s}px Manrope, sans-serif`; ctx.fillStyle = '#9AA6B8';
   ctx.fillText('RÉPÉTITION', pad + 16 * s, pad + 118 * s);
   if (isFinite(info.score)) {
     ctx.textAlign = 'right';
-    ctx.font = `800 ${40 * s}px "Barlow Condensed", Inter, sans-serif`; ctx.fillStyle = info.scoreColor || '#fff';
+    ctx.font = `800 ${40 * s}px Saira, Manrope, sans-serif`; ctx.fillStyle = info.scoreColor || '#fff';
     ctx.fillText(String(info.score), pad + w - 16 * s, pad + 102 * s);
-    ctx.font = `600 ${13 * s}px Inter, sans-serif`; ctx.fillStyle = '#8b97a5';
+    ctx.font = `600 ${13 * s}px Manrope, sans-serif`; ctx.fillStyle = '#9AA6B8';
     ctx.fillText('SCORE RÉP.', pad + w - 16 * s, pad + 118 * s);
     ctx.textAlign = 'left';
   }
   let y = pad + 150 * s;
-  ctx.font = `500 ${15 * s}px Inter, sans-serif`;
+  ctx.font = `500 ${15 * s}px Manrope, sans-serif`;
   for (const m of lines) {
-    ctx.fillStyle = '#c9d2dc'; ctx.textAlign = 'left'; ctx.fillText(m.label, pad + 16 * s, y);
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.font = `700 ${15 * s}px Inter, sans-serif`;
+    ctx.fillStyle = '#E6ECF5'; ctx.textAlign = 'left'; ctx.fillText(m.label, pad + 16 * s, y);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.font = `700 ${15 * s}px Manrope, sans-serif`;
     ctx.fillText(m.value, pad + w - 16 * s, y);
-    ctx.font = `500 ${15 * s}px Inter, sans-serif`;
+    ctx.font = `500 ${15 * s}px Manrope, sans-serif`;
     y += 30 * s;
   }
   if (info.checks?.length) {
     y += 8 * s;
-    ctx.font = `500 ${13 * s}px Inter, sans-serif`;
+    ctx.font = `500 ${13 * s}px Manrope, sans-serif`;
     for (const c of info.checks) {
       ctx.fillStyle = c.color; ctx.beginPath(); ctx.arc(pad + 22 * s, y - 5 * s, 5 * s, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#e8edf2'; ctx.textAlign = 'left'; ctx.fillText(c.label, pad + 36 * s, y);
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(c.label, pad + 36 * s, y);
       y += 26 * s;
     }
   }

@@ -21,7 +21,7 @@ export function renderReport(session, history = []) {
   let html = `
   <article class="report">
     <header class="rp-head">
-      <div class="rp-brand">CoachVision<span>Rapport d'analyse du mouvement</span></div>
+      <div class="rp-brand"><svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg><div>CoachVision<span>Steven Coaching · Rapport d'analyse du mouvement</span></div></div>
       <div class="rp-meta">
         <div><small>Client</small><b>${esc(session.clientName || 'Sans client')}</b></div>
         <div><small>Date</small><b>${fDate(session.date)}</b></div>
@@ -31,7 +31,7 @@ export function renderReport(session, history = []) {
     </header>
 
     <section class="rp-hero">
-      <div class="rp-gauge" style="color:#0f172a">${gauge(s.score, level.color)}</div>
+      <div class="rp-gauge" style="color:#0A0F1A">${gauge(s.score, level.color)}</div>
       <div class="rp-verdict">
         <span class="level" style="--c:${level.color}">${level.label}</span>
         <h1>Score technique ${isFinite(s.score) ? `${s.score}/100` : '—'}</h1>
@@ -110,8 +110,8 @@ export function renderReport(session, history = []) {
 
   // ---- Graphiques -----------------------------------------------------------
   const bands = r.reps.map((rp) => ({ t0: rp.tStart, t1: rp.tEnd, fill: hexA(scoreColor(rp.score), 0.12), label: `R${rp.n}` }));
-  const series = [{ values: r.series.primary, color: '#ff5a36', label: r.series.primaryLabel, width: 2.4 }];
-  const extraColors = ['#0ea5e9', '#8b5cf6'];
+  const series = [{ values: r.series.primary, color: '#E5A300', label: r.series.primaryLabel, width: 2.4 }];
+  const extraColors = ['#0A0F1A', '#5C6675'];
   r.series.extra.forEach((e, i) => series.push({ values: e.values, color: extraColors[i], label: e.label, width: 1.6, dash: '5 3' }));
   html += `
     <section class="rp-section">
@@ -126,7 +126,7 @@ export function renderReport(session, history = []) {
       </div>
       <div class="rp-section">
         <h2>Vitesse concentrique (m/s)</h2>
-        ${barChart({ labels: r.reps.map((x) => `R${x.n}`), values: r.reps.map((x) => x.velMean), colors: '#0ea5e9', width: 380, height: 200, decimals: 2 })}
+        ${barChart({ labels: r.reps.map((x) => `R${x.n}`), values: r.reps.map((x) => x.velMean), colors: '#182031', width: 380, height: 200, decimals: 2 })}
       </div>
     </section>`}`;
 

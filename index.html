@@ -3,17 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CoachVision — Analyse du mouvement</title>
+  <title>CoachVision — Analyse du mouvement · Steven Coaching</title>
   <meta name="description" content="Analyse vidéo du mouvement pour coachs sportifs : répétitions, angles, tempo, vitesse et rapport détaillé, avec MediaPipe.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff5a36'/%3E%3Cpath d='M20 46 32 18l12 28' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='14' r='5' fill='%23fff'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0A0F1A">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs><linearGradient id="sp-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E9E4DE"/><stop offset="1" stop-color="#BDB6AE"/></linearGradient></defs>
+    <symbol id="i-logo" viewBox="17 39 203 162"><g transform="translate(6 0)"><path d="M30 185 H72 A32.5 32.5 0 0 0 72 120 H60 A32.5 32.5 0 0 1 60 55 H165 A32.5 32.5 0 0 1 165 120 H145" fill="none" stroke="url(#sp-metal)" stroke-width="30" stroke-linejoin="round"/><rect x="176" y="170" width="30" height="30" fill="#FFD000"/></g></symbol>
+  </svg>
   <header class="topbar no-print">
-    <a class="brand" href="#/"><span class="logo">CV</span>CoachVision<small>Analyse du mouvement</small></a>
+    <a class="brand" href="#/" aria-label="CoachVision par Steven Coaching">
+      <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
+      <span class="wm"><span class="l1">COACHVISION</span><span class="l2">par Steven Coaching</span></span>
+    </a>
     <nav>
       <a href="#/" data-nav="home">Tableau de bord</a>
       <a href="#/clients" data-nav="clients">Clients</a>

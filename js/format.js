@@ -20,18 +20,18 @@ export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function levelOf(score) {
-  if (!isFinite(score)) return { key: 'na', label: 'Non évalué', color: '#8b97a5' };
-  if (score >= 90) return { key: 'excellent', label: 'Excellent', color: '#16a34a' };
-  if (score >= 75) return { key: 'bon', label: 'Bon', color: '#65a30d' };
-  if (score >= 60) return { key: 'moyen', label: 'À consolider', color: '#d97706' };
-  return { key: 'faible', label: 'À retravailler', color: '#dc2626' };
+  if (!isFinite(score)) return { key: 'na', label: 'Non évalué', color: '#9AA6B8' };
+  if (score >= 90) return { key: 'excellent', label: 'Excellent', color: '#27C26E' };
+  if (score >= 75) return { key: 'bon', label: 'Bon', color: '#8FC93A' };
+  if (score >= 60) return { key: 'moyen', label: 'À consolider', color: '#FF9F1C' };
+  return { key: 'faible', label: 'À retravailler', color: '#FF4D4D' };
 }
 
 export const STATUS = {
-  ok: { label: 'Conforme', color: '#16a34a', short: 'OK' },
-  warn: { label: 'À surveiller', color: '#d97706', short: '≈' },
-  bad: { label: 'À corriger', color: '#dc2626', short: '✕' },
-  na: { label: 'Non mesurable', color: '#8b97a5', short: '–' },
+  ok: { label: 'Conforme', color: '#27C26E', short: 'OK' },
+  warn: { label: 'À surveiller', color: '#FF9F1C', short: '≈' },
+  bad: { label: 'À corriger', color: '#FF4D4D', short: '✕' },
+  na: { label: 'Non mesurable', color: '#9AA6B8', short: '–' },
 };
 
 export const scoreColor = (s) => levelOf(s).color;
