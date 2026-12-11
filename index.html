@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CoachVision — Analyse du mouvement</title>
+  <meta name="description" content="Analyse vidéo du mouvement pour coachs sportifs : répétitions, angles, tempo, vitesse et rapport détaillé, avec MediaPipe.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff5a36'/%3E%3Cpath d='M20 46 32 18l12 28' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='14' r='5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <a class="brand" href="#/"><span class="logo">CV</span>CoachVision<small>Analyse du mouvement</small></a>
+    <nav>
+      <a href="#/" data-nav="home">Tableau de bord</a>
+      <a href="#/clients" data-nav="clients">Clients</a>
+      <a href="#/nouvelle" class="btn btn-primary btn-sm" data-nav="nouvelle">Nouvelle analyse</a>
+    </nav>
+  </header>
+  <main id="app"><div class="page narrow"><p class="muted">Chargement…</p></div></main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
